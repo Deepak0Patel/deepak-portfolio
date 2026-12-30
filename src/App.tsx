@@ -163,16 +163,106 @@ function Portal(){
   </div>;
 }
 
+
+/* ===== Reel Part 3 effects ===== */
+/* Curved rotating text around the sun */
+function SunRing(){
+  return <div className="sun-ring" aria-hidden="true">
+    <svg viewBox="0 0 140 140">
+      <defs>
+        <path id="sun-circle" d="M70,70 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/>
+        <radialGradient id="sun-grad" cx="42%" cy="38%" r="72%">
+          <stop offset="0%" stopColor="#ffe3a3"/><stop offset="55%" stopColor="#ffb347"/><stop offset="100%" stopColor="#e07b1f"/>
+        </radialGradient>
+      </defs>
+      <circle cx="70" cy="70" r="35" fill="url(#sun-grad)" className="sun-core"/>
+      <path d="M42 92 L62 62 L74 80 L82 68 L100 92 Z" fill="#0d2b1e" opacity=".88"/>
+      <g className="sun-ring-text"><text><textPath href="#sun-circle">CODE • MOUNTAINS • JOURNEY • CODE • MOUNTAINS • JOURNEY •</textPath></text></g>
+    </svg>
+  </div>;
+}
+
+/* Rising trail line that draws itself as you scroll */
+function RisingTrail({progress}:{progress:number}){
+  const d="M22 0 C6 140,40 240,22 390 C6 520,40 640,22 790 C10 890,32 950,22 1000";
+  return <div className="rising-trail" aria-hidden="true">
+    <svg viewBox="0 0 44 1000" preserveAspectRatio="none">
+      <path d={d} className="trail-under"/>
+      <path d={d} className="trail-draw" pathLength={100} strokeDasharray={100} strokeDashoffset={100-progress*100}/>
+      {[120,390,640,890].map(cy=><circle key={cy} cx="22" cy={cy} r="4" className={progress*1000>=cy?'trail-dot lit':'trail-dot'}/>)}
+    </svg>
+  </div>;
+}
+
+/* Circle reveal: a sun-disc grows to reveal the next camp */
+function CircleReveal(){
+  const ref=useRef<HTMLElement>(null);const[p,setP]=useState(0);
+  useEffect(()=>{let ticking=false;
+    const f=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;const el=ref.current;if(!el)return;
+      if(reduced()){setP(1);return;}
+      const b=el.getBoundingClientRect();
+      setP(Math.min(1,Math.max(0,(innerHeight*.92-b.top)/(innerHeight*.85))));});};
+    addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();
+    return()=>{removeEventListener('scroll',f);removeEventListener('resize',f)}},[]);
+  const r=4+p*82;
+  return <section ref={ref} className="circle-reveal" aria-label="Higher camp">
+    <div className="circle-inner" style={{clipPath:`circle(${r}% at 50% 50%)`}}>
+      <svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true">
+        <circle cx="640" cy="70" r="42" fill="#ffb347"/>
+        <path d="M0 300 L180 110 L300 210 L430 70 L560 190 L680 120 L800 300 Z" fill="#0d2b1e"/>
+        <path d="M430 70 L468 112 L430 100 L398 114 Z" fill="#f3ead8"/>
+      </svg>
+      <div className="circle-copy" style={{opacity:Math.min(1,p*1.6)}}>
+        <p className="kicker">Circle reveal · next camp</p>
+        <h2>Higher camp,<br/>clearer view.</h2>
+        <p>Scroll — the sun opens the route to the projects below.</p>
+      </div>
+    </div>
+  </section>;
+}
+
+/* Link preview: hover / focus / first tap shows a project preview card */
+function PreviewLink({project}:{project:{name:string;live:string;desc:string;tags:string}}){
+  const[open,setOpen]=useState(false);const wrap=useRef<HTMLSpanElement>(null);
+  const domain=(()=>{try{return new URL(project.live).hostname}catch{return project.live}})();
+  useEffect(()=>{if(!open)return;const f=(e:PointerEvent)=>{if(wrap.current&&!wrap.current.contains(e.target as Node))setOpen(false)};
+    document.addEventListener('pointerdown',f);return()=>document.removeEventListener('pointerdown',f)},[open]);
+  return <span ref={wrap} className={`preview-wrap${open?' open':''}`}
+    onMouseEnter={()=>setOpen(true)} onMouseLeave={()=>setOpen(false)}>
+    <a className="btn" href={project.live} target="_blank" rel="noreferrer"
+      aria-describedby={`preview-${project.name.replace(/\W+/g,'-')}`}
+      onFocus={()=>setOpen(true)} onBlur={()=>setOpen(false)}
+      onClick={e=>{buzz();if(matchMedia('(pointer:coarse)').matches&&!open){e.preventDefault();setOpen(true);}}}>
+      <span className="btn-label">Live demo</span></a>
+    <span className="link-preview" id={`preview-${project.name.replace(/\W+/g,'-')}`} role="tooltip">
+      <span className="preview-scene" aria-hidden="true">
+        <svg viewBox="0 0 320 130" preserveAspectRatio="none">
+          <circle cx="262" cy="34" r="20" fill="#ffb347"/>
+          <path d="M0 130 L90 42 L145 92 L205 30 L320 130 Z" fill="#123524"/>
+          <path d="M205 30 L226 54 L205 47 L186 56 Z" fill="#f3ead8"/>
+        </svg>
+        <b>{project.name}</b>
+      </span>
+      <span className="preview-body">
+        <em>{domain}</em>
+        <span>{project.desc}</span>
+        <small>{project.tags}</small>
+        <small className="preview-hint">Tap Live demo again to open</small>
+      </span>
+    </span>
+  </span>;
+}
+
 export default function App(){
   useReveal();
-  const[menu,setMenu]=useState(false);const[progress,setProgress]=useState(0);
+  const[menu,setMenu]=useState(false);const[progress,setProgress]=useState(0);const[scrolled,setScrolled]=useState(false);
   const[phase,setPhase]=useState<Phase>('night');const[mist,setMist]=useState(false);
   const[tiltOn,setTiltOn]=useState(false);const tiltRef=useRef<Tilt>({x:0,y:0});
   const[flags,setFlags]=useState<number[]>([]);
   const manualUntil=useRef(0);const heroRef=useRef<HTMLElement>(null);const torchRef=useRef<HTMLDivElement>(null);
 
   /* Scroll-linked motion: night -> sunrise -> day -> dusk as you climb the page */
-  useEffect(()=>{const f=()=>{const h=document.documentElement;const p=h.scrollTop/Math.max(1,h.scrollHeight-innerHeight);setProgress(p);
+  useEffect(()=>{const f=()=>{const h=document.documentElement;const p=h.scrollTop/Math.max(1,h.scrollHeight-innerHeight);setProgress(p);setScrolled(h.scrollTop>48);
       if(Date.now()<manualUntil.current)return;
       const heroH=heroRef.current?.offsetHeight??innerHeight;const hp=h.scrollTop/heroH;
       setPhase(hp<.25?'night':hp<.85?'sunrise':p<.72?'day':'dusk');};
@@ -194,17 +284,24 @@ export default function App(){
 
   const links=[['Trail','#about'],['Altitude','#skills'],['Projects','#projects'],['Journey','#journey'],['Summit','#contact']];
   return <>
-  <div className="cursor-glow"/><div className="trail-progress" style={{transform:`scaleX(${progress})`}}/>
+  <div className="film-grain" aria-hidden="true"/><div className="cursor-glow"/><RisingTrail progress={progress}/><div className="trail-progress" style={{transform:`scaleX(${progress})`}}/>
   <svg width="0" height="0" style={{position:'absolute'}} aria-hidden="true"><defs>
     <filter id="liquid-glass"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="14"/></filter></defs></svg>
-  <header className="liquid-nav"><a className="logo" href="#top"><PeakIcon/> Deepak<span>Patel</span></a>
+  <header className={`liquid-nav${scrolled?' scrolled':''}`}>
+    <a className="logo" href="#top" aria-label={scrolled?'Menu':'Deepak Patel — home'} aria-expanded={menu}
+      onClick={e=>{if(scrolled&&innerWidth<=768){e.preventDefault();buzz();setMenu(!menu);}}}>
+      <PeakIcon/>
+      <span className="logo-text">Deepak<span>Patel</span></span>
+      <span className="logo-menu-lines" aria-hidden="true"><i/><i/><i/></span>
+    </a>
     <button className="burger" aria-expanded={menu} aria-label="Menu" onClick={()=>{buzz();setMenu(!menu)}}>{menu?'✕':'☰'}</button>
     <nav className={menu?'open':''}>{links.map(([t,h])=><a key={h} href={h} onClick={()=>setMenu(false)}>{t}</a>)}
     <a className="nav-cta" href="#contact" onClick={()=>setMenu(false)}>Let's Connect</a></nav></header>
 
   <section ref={heroRef} className={`hero phase-${phase}`} id="top">
     <Scene phase={phase} mist={mist} tiltRef={tiltRef}/>
+    <SunRing/>
     {phase==='night'&&<div ref={torchRef} className="torch" aria-hidden="true"/>}
     <div className="hero-inner">
       <p className="eyebrow reveal">Ludhiana, India · Full Stack Developer · 5+ years</p>
@@ -233,33 +330,34 @@ export default function App(){
 
   <div className="marquee"><div>{Array(2).fill('REACT ✦ NODE.JS ✦ TYPESCRIPT ✦ MONGODB ✦ AWS ✦ REACT NATIVE ✦ MOUNTAINS ✦ ').join('')}</div></div>
 
-  <section id="about" className="section reveal"><p className="kicker">01 · The Trail</p>
+  <section id="about" className="section reveal"><p className="kicker altitude-title">01 · The Trail <span>1,200m</span></p>
     <StaggerHeading text="Developer by profession, mountain traveller by heart."/>
     <p className="lead">Based in Ludhiana, I have spent 5+ years building web and mobile products across startups and product teams. Like a good trek, good software needs a clear route, steady pace and respect for the terrain — clean architecture, honest estimates, no shortcuts at altitude.</p>
     <div className="stats"><div><b>5+</b><span>years experience</span></div><div><b>3</b><span>companies</span></div><div><b>5</b><span>live projects</span></div><div><b>∞</b><span>mountains to climb</span></div></div>
     <Pond/></section>
 
-  <section id="skills" className="section"><p className="kicker">02 · Altitude</p><StaggerHeading text="Skills, by elevation"/>
+  <section id="skills" className="section"><p className="kicker altitude-title">02 · Altitude <span>2,800m</span></p><StaggerHeading text="Skills, by elevation"/>
     <div className="skills">{skills.map((s,i)=><div key={s} className="skill reveal" style={{transitionDelay:`${i*50}ms`}}>
       <span>{s}</span><em>{5200-i*260}m</em><div className="bar"><i style={{width:`${96-i*3}%`}}/></div></div>)}</div></section>
 
+  <CircleReveal/>
   <Portal/>
-  <section id="projects" className="section"><p className="kicker">03 · Trail Markers</p><StaggerHeading text="Projects on the route"/>
+  <section id="projects" className="section"><p className="kicker altitude-title">03 · Trail Markers <span>4,100m</span></p><StaggerHeading text="Projects on the route"/>
     <MistReveal/><PlayTrail/>
     <p className="swipe-hint">Swipe the cards sideways</p>
     <div className="grid">{projects.map(p=><TiltCard key={p.name} featured={p.featured}>
       <p className="marker">{p.marker}</p><h3>{p.name}</h3><p>{p.desc}</p><p className="tags">{p.tags}</p>
-      <div className="cta"><Magnetic href={p.live}>Live demo</Magnetic><Magnetic href={p.code} ghost>GitHub code</Magnetic></div>
+      <div className="cta"><PreviewLink project={p}/><Magnetic href={p.code} ghost>GitHub code</Magnetic></div>
     </TiltCard>)}</div></section>
 
-  <section id="journey" className="section"><p className="kicker">04 · Journey Stations</p><StaggerHeading text="The route so far"/>
+  <section id="journey" className="section"><p className="kicker altitude-title">04 · Journey Stations <span>5,200m</span></p><StaggerHeading text="The route so far"/>
     <div className="stations">{[['MethodHub','Full Stack Developer · Mohali','Oct 2024 — Dec 2026','Latest summit: full-stack product development with React, Node.js and MySQL.'],
       ['Synapse India','Full Stack Developer · Noida','Aug 2023 — Aug 2024','Built and shipped web applications across the MERN stack.'],
       ['Balkaar People Net','Frontend Developer · Ludhiana','May 2021 — Apr 2023','Where the trail began: frontend craft, UI and JavaScript foundations.']].map(([c,r,d,t])=>
       <article key={c} className="station reveal"><span className="dot"/><div><h3>{c}</h3><p className="role">{r}</p><p className="date">{d}</p><p>{t}</p></div></article>)}
     </div></section>
 
-  <section id="contact" className="section summit reveal"><p className="kicker">05 · The Summit</p>
+  <section id="contact" className="section summit reveal"><p className="kicker altitude-title">05 · The Summit <span>6,000m</span></p>
     <StaggerHeading text="Let's build something great."/>
     <p className="lead">Based in Ludhiana · Remote / Noida / Gurgaon / Chandigarh / Mohali</p>
     <div className="cta center"><Magnetic href="mailto:deepakpctebca2021@gmail.com">Email me</Magnetic>

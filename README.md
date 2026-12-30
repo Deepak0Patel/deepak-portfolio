@@ -15,3 +15,6 @@ Premium pass (both reels): visual hierarchy (one primary hero button), 12-column
 one amber accent, staggered letter reveals, scroll-linked night->sunrise->day->dusk, button ripple/micro-interactions,
 SVG icons instead of emoji. Mountain effects: particle-text name scatter/reform, pond ripple lake,
 portal zoom into peak, night flashlight torch, liquid-glass nav, mist-reveal featured project.
+
+## Reel Part 3 effects
+Curved rotating "CODE • MOUNTAINS • JOURNEY" text around the hero sun, subtle film-grain overlay, circle-reveal camp transition, project link previews (hover/focus desktop, first-tap bottom sheet mobile), sticky altitude section titles, rising trail line drawing on scroll, and a logo that morphs into a menu pill on scroll (tap-to-menu on mobile). All respect prefers-reduced-motion.
