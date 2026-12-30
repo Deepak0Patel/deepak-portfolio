@@ -124,7 +124,7 @@ return <>
 <header><a className="logo" href="#top">⛰️ Deepak<span>Patel</span></a>
 <button className="burger" aria-expanded={menu} aria-label="Menu" onClick={()=>setMenu(!menu)}>{menu?'✕':'☰'}</button>
 <nav className={menu?'open':''}>{links.map(([t,h])=><a key={h} href={h} onClick={()=>setMenu(false)}>{t}</a>)}
-<a className="nav-cta" href="#contact" onClick={()=>setMenu(false)}>Open to Work</a></nav></header>
+<a className="nav-cta" href="#contact" onClick={()=>setMenu(false)}>Let's Connect</a></nav></header>
 
 <section className={`hero phase-${phase}`} id="top"><Scene phase={phase} mist={mist} tiltRef={tiltRef}/><div className="hero-inner">
 <p className="eyebrow reveal">🏔️ Ludhiana, India · Full Stack Developer · 5+ years</p>
@@ -180,8 +180,8 @@ return <>
 </div></section>
 
 <section id="contact" className="section summit reveal"><p className="kicker">05 · The Summit</p>
-<h2>Open to Work.<br/>Immediate joiner.</h2>
-<p className="lead">Available immediately after 31 December 2026 · Remote / Noida / Gurgaon / Chandigarh / Mohali</p>
+<h2>Let's build<br/>something great.</h2>
+<p className="lead">Based in Ludhiana · Remote / Noida / Gurgaon / Chandigarh / Mohali</p>
 <div className="cta center"><Magnetic href="mailto:deepakpctebca2021@gmail.com">✉️ Email me</Magnetic>
 <Magnetic href="https://linkedin.com/in/deepak-patel-441375288">LinkedIn ↗</Magnetic>
 <Magnetic href="https://github.com/Deepak0Patel">GitHub ↗</Magnetic></div></section>
