@@ -124,7 +124,8 @@ nav a{position:relative;transition:color .2s,transform .2s}nav a:active{transfor
 .scatter-word{display:block;cursor:default;touch-action:pan-y}
 .scatter-letter{display:inline-block;animation:rise .9s cubic-bezier(.2,.8,.2,1) both;transition:transform .55s cubic-bezier(.2,1.4,.3,1),opacity .4s;will-change:transform}
 .scatter-word.outline .scatter-letter{color:transparent;-webkit-text-stroke:2px var(--accent)}
-.stagger-word{display:inline-block;white-space:nowrap}
+.stagger{word-spacing:.12em}
+.stagger-word{display:inline-block;white-space:nowrap;margin-right:.02em}
 .stagger-letter{display:inline-block;opacity:0;transform:translateY(26px) rotate(3deg);transition:opacity .55s,transform .55s cubic-bezier(.2,.9,.25,1.2)}
 .stagger.in .stagger-letter{opacity:1;transform:none}
 /* Hero declutter: subtle bottom control bar */
@@ -147,7 +148,12 @@ nav a{position:relative;transition:color .2s,transform .2s}nav a:active{transfor
 .portal{position:relative;height:62svh;min-height:380px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(180deg,#071a12,#0d2b1e 60%,#071a12)}
 .portal-peak{width:min(760px,92vw);will-change:transform}
 .portal-peak svg{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 60px rgba(0,0,0,.45))}
-.portal p{position:absolute;bottom:12%;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);transition:opacity .2s}
+.portal-kicker{position:absolute;top:1.2rem;left:50%;transform:translateX(-50%);z-index:2;margin:0;padding:.55rem 1.1rem;border:1px solid rgba(255,179,71,.55);border-radius:999px;background:rgba(7,26,18,.72);backdrop-filter:blur(8px);font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);white-space:nowrap;animation:portalBob 1.8s ease-in-out infinite}
+.portal-caption{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);z-index:2;margin:0;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);transition:opacity .2s;text-shadow:0 2px 18px rgba(0,0,0,.8);white-space:nowrap}
+.portal-caption span{color:var(--ink)}
+.portal-progress{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);width:min(320px,70vw);height:6px;border-radius:999px;background:rgba(243,234,216,.18);overflow:hidden;z-index:2}
+.portal-progress i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .15s linear}
+@keyframes portalBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
 /* Mist reveal */
 .mist-reveal{position:relative;border:1px solid rgba(255,179,71,.5);border-radius:24px;overflow:hidden;margin-bottom:1.4rem;background:radial-gradient(circle at 82% 18%,rgba(255,179,71,.5),transparent 30%),linear-gradient(150deg,#1d4a38,#0a241b 70%)}
 .mist-under{padding:2rem;max-width:560px}.mist-under h3{font-size:var(--fs-title);margin:.3rem 0}.mist-under p{line-height:1.7;color:#e8dcc3}

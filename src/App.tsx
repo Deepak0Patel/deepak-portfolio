@@ -25,22 +25,26 @@ const CompassIcon=()=><svg viewBox="0 0 24 24" width="30" height="30" aria-hidde
 /* Staggered letter reveal + particle-text scatter (fireflies) on hover/touch */
 function ScatterWord({word,className,base=0}:{word:string;className?:string;base?:number}){
   const refs=useRef<(HTMLSpanElement|null)[]>([]);
-  const scatter=(cx:number,cy:number)=>{
+  const scatter=(cx:number,cy:number,boost=1)=>{
     if(reduced())return;
     refs.current.forEach((el,i)=>{if(!el)return;const b=el.getBoundingClientRect();const dx=b.left+b.width/2-cx,dy=b.top+b.height/2-cy;const d=Math.hypot(dx,dy);
-      if(d<150){const f=(150-d)/150;const a=Math.atan2(dy,dx);el.style.transform=`translate(${Math.cos(a)*f*46}px,${Math.sin(a)*f*34- f*10}px) rotate(${Math.sin(i*2.3)*f*22}deg) scale(${1+f*.12})`;el.style.opacity=`${1-f*.35}`;}
-      else{el.style.transform='';el.style.opacity='';}});
+      const R=230;
+      if(d<R){const f=Math.pow((R-d)/R,1.15)*boost;const a=Math.atan2(dy,dx)+(i%2?0.35:-0.35);
+        el.style.transform=`translate(${Math.cos(a)*f*118}px,${Math.sin(a)*f*86-f*26}px) rotate(${Math.sin(i*2.7)*f*44}deg) scale(${1+f*.28})`;
+        el.style.opacity=`${Math.max(.25,1-f*.55)}`;el.style.textShadow=`0 0 ${18*f}px rgba(255,179,71,.95),0 0 ${42*f}px rgba(255,140,40,.55)`;}
+      else{el.style.transform='';el.style.opacity='';el.style.textShadow='';}});
   };
-  const reform=()=>refs.current.forEach(el=>{if(el){el.style.transform='';el.style.opacity='';}});
-  return <span className={`scatter-word ${className??''}`} aria-label={word}
-    onPointerMove={e=>scatter(e.clientX,e.clientY)} onPointerLeave={reform} onPointerUp={()=>setTimeout(reform,650)}>
+  const reform=()=>refs.current.forEach(el=>{if(el){el.style.transform='';el.style.opacity='';el.style.textShadow='';}});
+  return <span className={`scatter-word ${className??''}`} aria-label={word} title="Touch the name — letters scatter like fireflies"
+    onPointerMove={e=>scatter(e.clientX,e.clientY)} onPointerDown={e=>scatter(e.clientX,e.clientY,1.45)} onPointerLeave={reform} onPointerUp={()=>setTimeout(reform,900)}>
     {word.split('').map((ch,i)=><span key={i} aria-hidden="true" ref={el=>{refs.current[i]=el}} className="scatter-letter" style={{animationDelay:`${base+i*65}ms`}}>{ch}</span>)}
   </span>;
 }
 function StaggerHeading({text,className}:{text:string;className?:string}){
-  return <h2 className={`stagger reveal ${className??''}`} aria-label={text}>{text.split(' ').map((w,wi)=>
-    <span key={wi} className="stagger-word" aria-hidden="true">{w.split('').map((ch,i)=>
-      <span key={i} className="stagger-letter" style={{transitionDelay:`${(wi*4+i)*28}ms`}}>{ch}</span>)}{' '}</span>)}</h2>;
+  const words=text.split(' ');
+  return <h2 className={`stagger reveal ${className??''}`} aria-label={text}>{words.map((w,wi)=>
+    <span key={wi} aria-hidden="true"><span className="stagger-word">{w.split('').map((ch,i)=>
+      <span key={i} className="stagger-letter" style={{transitionDelay:`${(wi*4+i)*28}ms`}}>{ch}</span>)}</span>{wi<words.length-1?'\u00A0':''}</span>)}</h2>;
 }
 
 /* Buttons that answer back: ripple + scale + haptic-like buzz, magnetic on mouse */
@@ -144,14 +148,18 @@ function MistReveal(){
 function Portal(){
   const ref=useRef<HTMLDivElement>(null);const[scale,setScale]=useState(1);
   useEffect(()=>{const f=()=>{const el=ref.current;if(!el)return;const b=el.getBoundingClientRect();
-    const p=Math.min(1,Math.max(0,(innerHeight-b.top)/(innerHeight+b.height)));setScale(reduced()?1:1+p*1.9);};
+    const p=Math.min(1,Math.max(0,(innerHeight-b.top)/(innerHeight+b.height)));setScale(reduced()?1:1+p*2.6);};
     addEventListener('scroll',f,{passive:true});f();return()=>removeEventListener('scroll',f)},[]);
-  return <div ref={ref} className="portal" aria-hidden="true">
-    <div className="portal-peak" style={{transform:`scale(${scale})`}}>
+  const pct=Math.round(Math.min(1,Math.max(0,(scale-1)/2.6))*100);
+  return <div ref={ref} className="portal">
+    <p className="portal-kicker">Portal peak · scroll to zoom through ↓</p>
+    <div className="portal-peak" style={{transform:`scale(${scale})`}} aria-hidden="true">
       <svg viewBox="0 0 400 260"><path d="M0 260 L150 60 L205 140 L250 85 L400 260 Z" fill="#123524"/>
       <path d="M150 60 L178 102 L150 92 L126 104 Z" fill="#f3ead8"/><circle cx="322" cy="52" r="24" fill="#ffb347"/></svg>
     </div>
-    <p style={{opacity:Math.min(1,Math.max(0,(scale-1.7)*2))}}>Step through the peak</p>
+    <p className="portal-caption" style={{opacity:.55+Math.min(.45,Math.max(0,(scale-1)*.3))}}>
+      {pct>=92?'You are through — projects below':'Step through the peak'} <span>{pct}%</span></p>
+    <div className="portal-progress" aria-hidden="true"><i style={{width:`${pct}%`}}/></div>
   </div>;
 }
 
