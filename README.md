@@ -1,7 +1,7 @@
 # Deepak Patel — Code. Mountains. Journey.
 3D interactive mountain/nature portfolio. React + Vite + TypeScript + Three.js.
 Forest green + amber, no purple.
-Projects: RepoMind AI (featured), Promptopia, NetFlix Clone, Course App, Work Manager.
+Projects: RepoMind AI (featured), Promptopia, StreamPeak, Course App, Work Manager.
 Unique travel-format play: "Play the Trail" drag-the-hiker checkpoint game unlocking projects,
 tap-the-peaks flag planting, time-of-day cycle (sunrise/day/dusk/night lighting, stars, fireflies),
 mist toggle, optional phone tilt steering (deviceorientation, permission-gated).
